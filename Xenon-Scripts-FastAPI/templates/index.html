@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}{{ settings.website_name }} ? Scripts & Updates{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Roblox development & educational resources</p>
+      <h1><span class="text-gradient">Xenon</span> Scripts</h1>
+      <p class="hero-lead">{{ settings.website_description }}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/scripts">Browse Scripts</a>
+        <a class="btn btn-secondary" href="{{ settings.discord_invite }}" target="_blank" rel="noopener">Join Discord</a>
+      </div>
+      <div class="hero-meta">
+        <span class="meta-pill"><span class="dot {% if settings.maintenance_mode %}dot-amber{% else %}dot-green{% endif %}"></span><span id="statusText">{{ 'Maintenance' if settings.maintenance_mode else 'Online' }}</span></span>
+        <span class="meta-pill">Live backend data</span>
+      </div>
+    </div>
+    <div class="hero-panel">
+      <div class="panel-card">
+        <div class="panel-card-header">
+          <span class="panel-title">Platform overview</span>
+          <span class="panel-badge">Live</span>
+        </div>
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat"><div class="stat-value" id="statScripts">{{ stats.published_scripts }}</div><div class="stat-label">Published scripts</div></div>
+          <div class="stat"><div class="stat-value" id="statCategories">{{ stats.total_categories }}</div><div class="stat-label">Categories</div></div>
+          <div class="stat"><div class="stat-value" id="statAnnouncements">{{ stats.published_announcements }}</div><div class="stat-label">Updates</div></div>
+          <div class="stat"><div class="stat-value" id="statStatus">{{ 'Maint.' if settings.maintenance_mode else 'OK' }}</div><div class="stat-label">Website status</div></div>
+        </div>
+        <div class="panel-note">
+          <div class="panel-note-label">Latest update</div>
+          <div class="panel-note-value" id="latestUpdateText">{% if stats.latest_update %}{{ stats.latest_update.title }}{% else %}No updates yet{% endif %}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Library</p>
+        <h2>Featured scripts</h2>
+        <p class="section-sub">Highlighted scripts selected by the Xenon Scripts team.</p>
+      </div>
+      <a class="link-arrow" href="/scripts">View all scripts ?</a>
+    </div>
+    <div class="card-grid" id="featuredGrid">
+      {% if featured_scripts %}
+        {% for s in featured_scripts %}
+        <article class="script-card">
+          <div class="card-top">
+            <span class="chip">{{ s.category }}</span>
+            {% if s.featured %}<span class="chip chip-accent">Featured</span>{% endif %}
+          </div>
+          <h3 class="card-title"><a href="/scripts/{{ s.id }}">{{ s.title }}</a></h3>
+          <p class="card-desc">{{ s.description or 'No description provided.' }}</p>
+          <div class="card-meta"><span>Updated {{ s.updated_at[:10] }}</span></div>
+          <div class="card-actions">
+            <a class="btn btn-small btn-secondary" href="/scripts/{{ s.id }}">View</a>
+            <button class="btn btn-small btn-ghost copy-btn" data-copy="{{ s.content | e }}">Copy</button>
+          </div>
+        </article>
+        {% endfor %}
+      {% else %}
+        <div class="empty-card">
+          <h3>No featured scripts yet</h3>
+          <p>Featured scripts will appear here once an admin marks a script as featured.</p>
+          <a class="btn btn-secondary btn-small" href="/scripts">Browse all scripts</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">What?s new</p>
+        <h2>Latest updates</h2>
+        <p class="section-sub">Announcements and changes from the team.</p>
+      </div>
+      <a class="link-arrow" href="/updates">All updates ?</a>
+    </div>
+    <div class="updates-list">
+      {% if announcements %}
+        {% for a in announcements %}
+        <article class="update-card">
+          <div class="update-meta">
+            <span class="chip">{{ a.type }}</span>
+            <span class="muted">{{ a.created_at[:10] }}</span>
+          </div>
+          <h3>{{ a.title }}</h3>
+          <p>{{ a.description }}</p>
+          <div class="muted small">By {{ a.author }}</div>
+        </article>
+        {% endfor %}
+      {% else %}
+        <div class="empty-card"><h3>No updates yet</h3><p>Published announcements will appear here.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container cta-card">
+    <div>
+      <p class="eyebrow">Community</p>
+      <h2>Join the Xenon Scripts community</h2>
+      <p class="section-sub">Get updates, share feedback, and follow new releases.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn-primary" href="{{ settings.discord_invite }}" target="_blank" rel="noopener">Join Discord</a>
+      <a class="btn btn-secondary" href="/suggestions">Send a Suggestion</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/home.js"></script>
+{% endblock %}

@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard ? {{ settings.website_name or 'Xenon Scripts' }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div class="bg-glow bg-glow-a"></div>
+  <div class="bg-glow bg-glow-b"></div>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/"><span class="brand-mark">X</span><span class="brand-name">{{ settings.website_name or 'Xenon Scripts' }}</span></a>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <a class="btn btn-secondary btn-small" href="/" target="_blank">View site</a>
+        <form method="post" action="/admin/logout" style="margin:0"><button class="btn btn-ghost btn-small" type="submit">Sign out</button></form>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-shell">
+    <div class="container">
+      <div class="admin-topbar">
+        <div>
+          <p class="eyebrow">Administration</p>
+          <h1>Dashboard</h1>
+          <p class="muted">Signed in as {{ admin.username }}. Manage scripts, announcements, and site settings.</p>
+        </div>
+      </div>
+
+      <div class="admin-stats">
+        <div class="admin-card admin-stat"><div class="label">Total scripts</div><div class="value" id="statTotalScripts">{{ stats.total_scripts }}</div></div>
+        <div class="admin-card admin-stat"><div class="label">Published scripts</div><div class="value" id="statPublishedScripts">{{ stats.published_scripts }}</div></div>
+        <div class="admin-card admin-stat"><div class="label">Draft scripts</div><div class="value" id="statDraftScripts">{{ stats.draft_scripts }}</div></div>
+        <div class="admin-card admin-stat"><div class="label">Announcements</div><div class="value" id="statAnnouncements">{{ stats.total_announcements }}</div></div>
+      </div>
+
+      <div class="admin-grid">
+        <section class="admin-card">
+          <h2>Scripts</h2>
+          <p class="sub">Create, edit, publish/unpublish, feature, or delete scripts. Changes save to the database immediately.</p>
+          <form id="scriptForm" class="stack-form">
+            <input type="hidden" id="scriptId">
+            <div class="split">
+              <label class="field"><span>Title</span><input class="input" id="scriptTitle" maxlength="120" required></label>
+              <label class="field"><span>Category</span><input class="input" id="scriptCategory" maxlength="60" placeholder="General"></label>
+            </div>
+            <label class="field"><span>Description</span><input class="input" id="scriptDescription" maxlength="500" placeholder="Short description"></label>
+            <label class="field"><span>Script content</span><textarea class="input textarea" id="scriptContent" rows="10" maxlength="100000" placeholder="Paste script content here"></textarea></label>
+            <div style="display:flex;gap:18px;flex-wrap:wrap">
+              <label class="checkbox-row"><input type="checkbox" id="scriptPublished" checked> <span>Published</span></label>
+              <label class="checkbox-row"><input type="checkbox" id="scriptFeatured"> <span>Featured</span></label>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit" id="scriptSaveBtn">Save script</button>
+              <button class="btn btn-secondary" type="button" id="scriptResetBtn">Clear</button>
+            </div>
+            <p class="form-note" id="scriptFormNote"></p>
+          </form>
+          <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+          <div style="display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px">
+            <strong>Existing scripts</strong>
+            <input class="input" id="scriptSearch" placeholder="Search scripts..." style="max-width:260px">
+          </div>
+          <div class="admin-list" id="scriptsList">
+            {% for s in scripts %}
+            <div class="admin-item" data-script-id="{{ s.id }}">
+              <div class="admin-item-top">
+                <div>
+                  <h3>{{ s.title }}</h3>
+                  <p>{{ s.description or 'No description' }}</p>
+                </div>
+              </div>
+              <div class="admin-item-meta">
+                <span class="chip">{{ s.category }}</span>
+                {% if s.published %}<span class="chip chip-accent">Published</span>{% else %}<span class="chip chip-warn">Draft</span>{% endif %}
+                {% if s.featured %}<span class="chip">Featured</span>{% endif %}
+                <span class="muted small">ID {{ s.id }}</span>
+              </div>
+              <div class="admin-item-actions">
+                <button class="btn btn-small btn-secondary" data-action="edit-script" data-id="{{ s.id }}">Edit</button>
+                <button class="btn btn-small btn-ghost" data-action="toggle-publish-script" data-id="{{ s.id }}">{{ 'Unpublish' if s.published else 'Publish' }}</button>
+                <button class="btn btn-small btn-ghost" data-action="toggle-feature-script" data-id="{{ s.id }}">{{ 'Unfeature' if s.featured else 'Feature' }}</button>
+                <button class="btn btn-small btn-danger" data-action="delete-script" data-id="{{ s.id }}">Delete</button>
+              </div>
+            </div>
+            {% else %}
+            <div class="empty-card"><h3>No scripts yet</h3><p>Create your first script using the form.</p></div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <div style="display:flex;flex-direction:column;gap:20px">
+          <section class="admin-card">
+            <h2>Announcements</h2>
+            <p class="sub">Post updates that appear on the public site.</p>
+            <form id="announcementForm" class="stack-form">
+              <input type="hidden" id="announcementId">
+              <label class="field"><span>Title</span><input class="input" id="announcementTitle" maxlength="150" required></label>
+              <label class="field"><span>Description</span><textarea class="input textarea" id="announcementDescription" rows="4" maxlength="5000"></textarea></label>
+              <div class="split">
+                <label class="field"><span>Author</span><input class="input" id="announcementAuthor" maxlength="80" value="Admin"></label>
+                <label class="field"><span>Type</span>
+                  <select class="input" id="announcementType">
+                    <option value="update">Update</option>
+                    <option value="release">Release</option>
+                    <option value="fix">Fix</option>
+                    <option value="notice">Notice</option>
+                  </select>
+                </label>
+              </div>
+              <label class="checkbox-row"><input type="checkbox" id="announcementPublished" checked> <span>Published</span></label>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Save announcement</button>
+                <button class="btn btn-secondary" type="button" id="announcementResetBtn">Clear</button>
+              </div>
+              <p class="form-note" id="announcementFormNote"></p>
+            </form>
+            <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+            <div class="admin-list" id="announcementsList">
+              {% for a in announcements %}
+              <div class="admin-item">
+                <div class="admin-item-top"><div><h3>{{ a.title }}</h3><p>{{ a.description[:140] }}{% if a.description|length > 140 %}...{% endif %}</p></div></div>
+                <div class="admin-item-meta">
+                  <span class="chip">{{ a.type }}</span>
+                  {% if a.published %}<span class="chip chip-accent">Published</span>{% else %}<span class="chip chip-warn">Draft</span>{% endif %}
+                  <span class="muted small">{{ a.created_at[:10] }}</span>
+                </div>
+                <div class="admin-item-actions">
+                  <button class="btn btn-small btn-secondary" data-action="edit-announcement" data-id="{{ a.id }}">Edit</button>
+                  <button class="btn btn-small btn-ghost" data-action="toggle-publish-announcement" data-id="{{ a.id }}">{{ 'Unpublish' if a.published else 'Publish' }}</button>
+                  <button class="btn btn-small btn-danger" data-action="delete-announcement" data-id="{{ a.id }}">Delete</button>
+                </div>
+              </div>
+              {% else %}
+              <div class="empty-card"><h3>No announcements yet</h3><p>Create one to show updates on the site.</p></div>
+              {% endfor %}
+            </div>
+          </section>
+
+          <section class="admin-card">
+            <h2>Website settings</h2>
+            <p class="sub">Update site info, banner, Discord link, and maintenance mode.</p>
+            <form id="settingsForm" class="stack-form">
+              <label class="field"><span>Website name</span><input class="input" id="settingWebsiteName" value="{{ settings.website_name or '' }}"></label>
+              <label class="field"><span>Website description</span><textarea class="input textarea" id="settingWebsiteDescription" rows="3">{{ settings.website_description or '' }}</textarea></label>
+              <label class="field"><span>Discord invite URL</span><input class="input" id="settingDiscordInvite" value="{{ settings.discord_invite or '' }}" placeholder="https://discord.gg/..."></label>
+              <label class="field"><span>Announcement banner (optional)</span><input class="input" id="settingAnnouncementBanner" value="{{ settings.announcement_banner or '' }}" placeholder="Short banner message"></label>
+              <label class="field"><span>Maintenance message</span><textarea class="input textarea" id="settingMaintenanceMessage" rows="3">{{ settings.maintenance_message or '' }}</textarea></label>
+              <label class="checkbox-row"><input type="checkbox" id="settingMaintenanceMode" {% if settings.maintenance_mode == '1' %}checked{% endif %}> <span>Enable maintenance mode</span></label>
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Save settings</button>
+              </div>
+              <p class="form-note" id="settingsFormNote"></p>
+            </form>
+          </section>
+
+          <section class="admin-card">
+            <h2>Recent activity</h2>
+            <p class="sub">Recent admin/bot actions.</p>
+            <div class="admin-list" id="activityList">
+              {% for a in activity %}
+              <div class="admin-item">
+                <div class="admin-item-top"><div><h3>{{ a.action }}</h3><p>{{ a.description }}</p></div></div>
+                <div class="admin-item-meta"><span class="muted small">{{ a.actor }}</span><span class="muted small">{{ a.timestamp }}</span></div>
+              </div>
+              {% else %}
+              <div class="empty-card"><h3>No activity yet</h3><p>Actions will appear here.</p></div>
+              {% endfor %}
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    window.__ADMIN_BOOTSTRAP__ = {
+      scripts: {{ scripts | tojson }},
+      announcements: {{ announcements | tojson }},
+      settings: {{ settings | tojson }}
+    };
+  </script>
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

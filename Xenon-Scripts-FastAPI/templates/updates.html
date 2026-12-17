@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Updates ? {{ settings.website_name }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Announcements</p>
+    <h1>Updates</h1>
+    <p class="hero-lead">Latest news, changes, and releases from {{ settings.website_name }}.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="updates-list">
+      {% if announcements %}
+        {% for a in announcements %}
+        <article class="update-card">
+          <div class="update-meta">
+            <span class="chip">{{ a.type }}</span>
+            <span class="muted">{{ a.created_at[:10] }}</span>
+            {% if not a.published %}<span class="chip chip-warn">Draft</span>{% endif %}
+          </div>
+          <h3>{{ a.title }}</h3>
+          <p>{{ a.description }}</p>
+          <div class="muted small">By {{ a.author }}{% if a.updated_at and a.updated_at != a.created_at %} ? Updated {{ a.updated_at[:10] }}{% endif %}</div>
+        </article>
+        {% endfor %}
+      {% else %}
+        <div class="empty-card">
+          <h3>No updates published yet</h3>
+          <p>When the team posts announcements, they?ll appear here.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

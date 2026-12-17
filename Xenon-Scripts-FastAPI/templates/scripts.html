@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Scripts ? {{ settings.website_name }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Library</p>
+    <h1>Script library</h1>
+    <p class="hero-lead">Browse published scripts for legitimate Roblox development and educational use.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="toolbar">
+      <form class="search-form" method="get" action="/scripts">
+        <input class="input" type="search" name="q" value="{{ q }}" placeholder="Search scripts..." aria-label="Search scripts">
+        <select class="input" name="category" aria-label="Category">
+          <option value="">All categories</option>
+          {% for c in categories %}
+          <option value="{{ c }}" {% if selected_category|lower == c|lower %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+        <select class="input" name="sort" aria-label="Sort">
+          <option value="newest" {% if sort=='newest' %}selected{% endif %}>Newest</option>
+          <option value="updated" {% if sort=='updated' %}selected{% endif %}>Recently updated</option>
+          <option value="oldest" {% if sort=='oldest' %}selected{% endif %}>Oldest</option>
+          <option value="alpha" {% if sort=='alpha' %}selected{% endif %}>A?Z</option>
+        </select>
+        <button class="btn btn-primary" type="submit">Apply</button>
+      </form>
+      <div class="muted small">{{ scripts|length }} result{{ '' if scripts|length == 1 else 's' }}</div>
+    </div>
+
+    <div class="card-grid">
+      {% if scripts %}
+        {% for s in scripts %}
+        <article class="script-card">
+          <div class="card-top">
+            <span class="chip">{{ s.category }}</span>
+            <div class="card-top-right">
+              {% if s.featured %}<span class="chip chip-accent">Featured</span>{% endif %}
+            </div>
+          </div>
+          <h3 class="card-title"><a href="/scripts/{{ s.id }}">{{ s.title }}</a></h3>
+          <p class="card-desc">{{ s.description or 'No description provided.' }}</p>
+          <div class="card-meta">
+            <span>Added {{ s.created_at[:10] }}</span>
+            <span>Updated {{ s.updated_at[:10] }}</span>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-small btn-secondary" href="/scripts/{{ s.id }}">Details</a>
+            <button class="btn btn-small btn-ghost copy-btn" data-copy="{{ s.content | e }}">Copy</button>
+          </div>
+        </article>
+        {% endfor %}
+      {% else %}
+        <div class="empty-card">
+          <h3>No scripts found</h3>
+          <p>Try a different search, category, or sort option.</p>
+          <a class="btn btn-secondary btn-small" href="/scripts">Clear filters</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

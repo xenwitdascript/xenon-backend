@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ settings.website_name }}{% endblock %}</title>
+  <meta name="description" content="{{ settings.website_description }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="bg-glow bg-glow-a"></div>
+  <div class="bg-glow bg-glow-b"></div>
+  <header class="site-header">
+    <div class="container nav-wrap">
+      <a class="brand" href="/">
+        <span class="brand-mark">X</span>
+        <span class="brand-name">{{ settings.website_name }}</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">?</button>
+      <nav class="nav" id="mainNav">
+        <a class="nav-link {% if path=='/' %}active{% endif %}" href="/">Home</a>
+        <a class="nav-link {% if path.startswith('/scripts') %}active{% endif %}" href="/scripts">Scripts</a>
+        <a class="nav-link {% if path.startswith('/updates') %}active{% endif %}" href="/updates">Updates</a>
+        <a class="nav-link {% if path.startswith('/suggestions') %}active{% endif %}" href="/suggestions">Suggestions</a>
+        <a class="nav-link" href="{{ settings.discord_invite }}" target="_blank" rel="noopener">Discord</a>
+        <a class="nav-link nav-link-muted" href="/admin/login">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  {% if settings.announcement_banner %}
+  <div class="banner">
+    <div class="container banner-inner">
+      <span class="banner-dot"></span>
+      <span class="banner-text">{{ settings.announcement_banner }}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="footer-brand">{{ settings.website_name }}</div>
+        <p class="muted">{{ settings.website_description }}</p>
+      </div>
+      <div class="footer-links">
+        <a href="/">Home</a>
+        <a href="/scripts">Scripts</a>
+        <a href="/updates">Updates</a>
+        <a href="/suggestions">Suggestions</a>
+        <a href="{{ settings.discord_invite }}" target="_blank" rel="noopener">Discord</a>
+      </div>
+      <div class="footer-meta">
+        <div class="muted">Status: <span id="footerStatus">{{ 'maintenance' if settings.maintenance_mode else 'online' }}</span></div>
+        <div class="muted">? {{ now_year }} {{ settings.website_name }}</div>
+      </div>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/static/js/app.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

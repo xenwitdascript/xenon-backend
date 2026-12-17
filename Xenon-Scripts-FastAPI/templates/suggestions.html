@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Suggestions ? {{ settings.website_name }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Feedback</p>
+    <h1>Suggestions</h1>
+    <p class="hero-lead">Send feedback or script ideas. Suggestions are delivered to the configured Discord webhook.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container narrow">
+    <div class="form-card">
+      <form id="suggestionForm" class="stack-form">
+        <label class="field">
+          <span>Name (optional)</span>
+          <input class="input" type="text" id="suggestionName" maxlength="60" placeholder="Your name">
+        </label>
+        <label class="field">
+          <span>Type</span>
+          <select class="input" id="suggestionType">
+            <option value="Suggestion">Suggestion</option>
+            <option value="Bug report">Bug report</option>
+            <option value="Script request">Script request</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Message</span>
+          <textarea class="input textarea" id="suggestionText" maxlength="1500" rows="7" placeholder="Write your suggestion..." required></textarea>
+          <div class="field-meta"><span id="suggestionCount">0 / 1500</span></div>
+        </label>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit" id="suggestionSubmit">Send suggestion</button>
+          <a class="btn btn-secondary" href="{{ settings.discord_invite }}" target="_blank" rel="noopener">Open Discord</a>
+        </div>
+        <p class="form-note" id="suggestionNote"></p>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/suggestions.js"></script>
+{% endblock %}

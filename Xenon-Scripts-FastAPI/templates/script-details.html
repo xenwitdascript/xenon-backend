@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ script.title }} ? {{ settings.website_name }}{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <a class="back-link" href="/scripts">? Back to scripts</a>
+    <div class="detail-head">
+      <div>
+        <p class="eyebrow">{{ script.category }}</p>
+        <h1>{{ script.title }}</h1>
+        <p class="hero-lead">{{ script.description or 'No description provided.' }}</p>
+      </div>
+      <div class="detail-actions">
+        <button class="btn btn-primary" id="copyScriptBtn">Copy script</button>
+      </div>
+    </div>
+    <div class="detail-meta">
+      <span class="meta-pill">Added {{ script.created_at[:10] }}</span>
+      <span class="meta-pill">Updated {{ script.updated_at[:10] }}</span>
+      {% if script.featured %}<span class="meta-pill meta-pill-accent">Featured</span>{% endif %}
+    </div>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="code-panel">
+      <div class="code-panel-head">
+        <span>Script content</span>
+        <span class="muted small">For legitimate Roblox development/educational use</span>
+      </div>
+      <pre class="code-block"><code id="scriptContent">{{ script.content | e }}</code></pre>
+    </div>
+  </div>
+</section>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('copyScriptBtn');
+    const code = document.getElementById('scriptContent');
+    if (!btn || !code) return;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.textContent || '');
+        window.showToast ? window.showToast('Script copied to clipboard.') : (btn.textContent = 'Copied!');
+        const old = btn.textContent; btn.textContent = 'Copied!'; setTimeout(()=>btn.textContent=old, 1500);
+      } catch (e) {
+        window.showToast ? window.showToast('Copy failed. Please copy manually.', true) : alert('Copy failed');
+      }
+    });
+  });
+</script>
+{% endblock %}
